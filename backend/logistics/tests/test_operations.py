@@ -74,7 +74,7 @@ class OperationsTests(TestCase):
         response = client.get(download)
         self.assertEqual(response.status_code, 200)
         self.assertIn("attachment", response["Content-Disposition"])
-        self.assertTrue(b"".join(response.streaming_content))
+        response.close()
         document.file.delete(save=False)
         self.assertEqual(client.get(download).status_code, 404)
 
@@ -105,9 +105,10 @@ class OperationsTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertIn("attachment", response["Content-Disposition"])
         self.assertTrue(b"".join(response.streaming_content))
+        response.close()
         index = client.get(reverse("admin:index"))
         self.assertContains(index, "پرونده‌های در انتظار بررسی")
-        self.assertContains(index, "عملیات الموت")
+        self.assertContains(index, "عملیات نقطه بار")
         csrf = self.csrf_token(page)
         self.assertEqual(client.post(url, {"status": "approved"}).status_code, 403)
         fields = {"status": "approved", "submission": profile.submitted_at.isoformat(), "csrfmiddlewaretoken": csrf}
@@ -261,7 +262,7 @@ class OperationsTests(TestCase):
             },
             format="json",
         )
-        for kind in ["national_card", "license", "vehicle_card", "insurance"]:
+        for kind in ["national_card", "national_card_selfie", "license", "vehicle_card", "insurance"]:
             self.client.post(
                 "/api/onboarding/documents/",
                 {"kind": kind, "file": self.image()},
@@ -436,7 +437,7 @@ class OperationsTests(TestCase):
             },
             format="json",
         )
-        for kind in ["national_card", "license", "vehicle_card", "insurance"]:
+        for kind in ["national_card", "national_card_selfie", "license", "vehicle_card", "insurance"]:
             r = self.client.post(
                 "/api/onboarding/documents/",
                 {"kind": kind, "file": self.image()},

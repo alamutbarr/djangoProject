@@ -22,6 +22,8 @@ import type {
   Ticket,
   Vehicle,
 } from "@/lib/workspace-types";
+import DriverDesk from "./panels/driver-desk";
+import InspectorAdmin from "./panels/inspector-admin";
 import {
   ArrowLeft,
   ArrowUpLeft,
@@ -37,13 +39,10 @@ import {
   MessageSquare,
   Package,
   Plus,
-  Moon,
   PanelRight,
   RefreshCw,
   Route,
-  Sun,
   Search,
-  Settings,
   ShieldAlert,
   ShieldCheck,
   Users,
@@ -65,7 +64,7 @@ import OwnerShipmentWizard from "./owner-shipment-wizard";
 import { nationalIdOk } from "@/lib/national-id";
 import Overview from "./panels/dashboard";
 import Finance from "./panels/invoices";
-import Notifications from "./panels/notifications";
+import Notifications, { NotificationBell } from "./panels/notifications";
 import Operations from "./panels/operations";
 import Reports from "./panels/reports";
 import Account from "./panels/settings";
@@ -76,6 +75,7 @@ import Complaints from "./panels/complaints";
 import { Badge, Brand, Empty, Loading, Modal } from "./ui";
 import Onboarding from "./panels/onboarding";
 import ControlRoom from "./panels/control-room";
+import Alerts from "./panels/alerts";
 import CRM from "./panels/crm";
 import Incidents from "./panels/incidents";
 import Addresses from "./panels/addresses";
@@ -98,6 +98,7 @@ const nav = [
     icon: Route,
     only: ["operator"],
   },
+  { key: "alerts", label: "هشدارهای عملیات", icon: Bell, only: ["operator"] },
   { key: "crm", label: "CRM و پیگیری‌ها", icon: Users, only: ["operator"] },
   {
     key: "onboarding",
@@ -143,12 +144,10 @@ const nav = [
     icon: ClipboardList,
     only: ["operator"],
   },
-  { key: "notifications", label: "اعلان‌ها", icon: Bell },
-  { key: "settings", label: "حساب کاربری", icon: Settings },
 ];
 const appTabOrder: Record<Role, string[]> = {
   owner: ["shipments", "new", "invoices"],
-  driver: ["shipments", "market", "onboarding"],
+  driver: ["market", "shipments", "notifications"],
   operator: [
     "shipments",
     "control",
@@ -210,8 +209,7 @@ export default function Workspace({
     [status, setStatus] = useState(""),
     [busy, setBusy] = useState(false),
     [modal, setModal] = useState<{ kind: string; data?: Invoice | Shipment }>(),
-    [collapsed, setCollapsed] = useState(false),
-    [dark, setDark] = useState(false);
+    [collapsed, setCollapsed] = useState(false);
   const isNew = detailId === "new";
   const [authError, setAuthError] = useState<unknown>(null),
     [authVersion, setAuthVersion] = useState(0);
@@ -219,7 +217,13 @@ export default function Workspace({
   const currentNav = nav.find((n) => n.key === section);
   const title =
     currentNav?.label ||
-    (section === "driver-review" ? "بررسی پرونده راننده" : "نمای کلی");
+    (section === "notifications"
+      ? "اعلان‌ها"
+      : section === "settings"
+        ? "حساب کاربری"
+        : section === "driver-review"
+          ? "بررسی پرونده راننده"
+          : "نمای کلی");
   const backSection = section === "driver-review" ? "team" : section;
   const shipmentSection = ["market", "inspections"].includes(section)
     ? section
@@ -380,7 +384,6 @@ export default function Workspace({
   useEffect(() => {
     const storedTheme = localStorage.getItem("alamut-theme") === "dark";
     const storedMenu = localStorage.getItem("alamut-sidebar") === "collapsed";
-    setDark(storedTheme);
     setCollapsed(storedMenu);
     document.documentElement.dataset.theme = storedTheme ? "dark" : "light";
   }, []);
@@ -396,10 +399,10 @@ export default function Workspace({
   ) {
     setBusy(true);
     try {
-      await api(path, "POST", data);
+      const saved = await api(path, "POST", data);
       if (success) setToast(success);
       await load();
-      return true;
+      return saved;
     } catch (e) {
       setToast((e as Error).message);
       return false;
@@ -451,7 +454,7 @@ export default function Workspace({
   }
   function shipmentTable(rows: Shipment[]) {
     return rows.length ? (
-      <div className="tw:overflow-x-auto tw:relative tw:max-w-full tw:min-w-0 tw:[overscroll-behavior-inline:contain] app-records shipment-table">
+      <div className="table-wrap app-records shipment-table">
         <table role="table" aria-label="محموله‌ها">
           <thead role="rowgroup">
             <tr role="row">
@@ -471,7 +474,7 @@ export default function Workspace({
                 وضعیت
               </th>
               <th role="columnheader" scope="col">
-                <span className="tw:sr-only">جزئیات</span>
+                <span className="sr-only">جزئیات</span>
               </th>
             </tr>
           </thead>
@@ -481,9 +484,9 @@ export default function Workspace({
                 <td role="cell">
                   <Link
                     href={base + "/" + shipmentSection + "/" + s.id}
-                    className="shipment-name tw:flex tw:items-center tw:gap-[11px] tw:below-760:gap-2"
+                    className="shipment-name"
                   >
-                    <span className="tw:bg-[#f2f4eb] tw:border tw:border-[#e7ecde] tw:w-9 tw:h-9.5 tw:rounded-[7px] tw:text-[#829b70] tw:below-760:w-7.5 tw:below-760:h-8.5 tw:grid tw:place-items-center">
+                    <span className="cargo-icon">
                       <Package size={19} />
                     </span>
                     <span>
@@ -493,7 +496,7 @@ export default function Workspace({
                   </Link>
                 </td>
                 <td role="cell" data-label="مسیر حمل" data-wide="true">
-                  <div className="table-route tw:flex tw:items-center tw:gap-2.5">
+                  <div className="table-route">
                     <span>{s.origin}</span>
                     <ArrowLeft size={12} />
                     <span>{s.destination}</span>
@@ -558,6 +561,7 @@ export default function Workspace({
     articles: "content",
     crm: "crm",
     control: "monitoring",
+    alerts: "monitoring",
     operations: "monitoring",
   };
   const visibleNav = nav.filter(
@@ -584,6 +588,7 @@ export default function Workspace({
     active: item.key === section && !(role === "owner" && isNew),
     shortLabel: appTabLabels[item.key],
     primary: item.key === (marketLocked ? "onboarding" : appPrimary[role]),
+    badge: item.key === "notifications" ? dash?.notifications || 0 : 0,
   }));
   const newRequest: WorkspaceLink = {
     key: "new",
@@ -665,11 +670,22 @@ export default function Workspace({
           setToast={setToast}
           setModal={setModal}
           mutate={mutate}
+          reload={() => load()}
+        />
+      );
+    else if (role === "driver" && ["market", "shipments"].includes(section))
+      content = (
+        <DriverDesk
+          initialTab={section === "market" ? "offered" : "active"}
+          base={base}
+          section={section}
+          onChanged={() => void load()}
         />
       );
     else if (shipments)
       content = (
         <>
+          {role === "operator" && section === "inspections" && <InspectorAdmin />}
           <div className="page-heading">
             <div>
               <h1>
@@ -691,14 +707,14 @@ export default function Workspace({
             )}
           </div>
           <div className="card">
-            <div className="list-toolbar tw:py-5 tw:px-[23px] tw:flex tw:gap-3.5 tw:items-center tw:below-1200:flex-wrap tw:below-760:p-[15px] tw:below-760:gap-2.5">
+            <div className="list-toolbar">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   setPage(1);
                   setSearch(query);
                 }}
-                className="search-field tw:flex tw:items-center tw:gap-2 tw:bg-[#f8f9f3] tw:border tw:border-line tw:rounded-[7px] tw:py-0 tw:px-3 tw:max-w-[400px] tw:w-full tw:text-[#97a18d] tw:below-1200:max-w-full tw:below-760:text-[10px]"
+                className="search-field"
               >
                 <Search size={18} />
                 <input
@@ -827,6 +843,7 @@ export default function Workspace({
   if (section === "driver-review" && role === "operator" && detailId)
     content = <Onboarding driverId={detailId} />;
   if (section === "control" && role === "operator") content = <ControlRoom />;
+  if (section === "alerts" && role === "operator") content = <Alerts />;
   if (section === "articles" && role === "operator") content = <Editorial />;
   if (section === "crm" && role === "operator") content = <CRM />;
   if (section === "incidents") content = <Incidents role={role} />;
@@ -839,49 +856,73 @@ export default function Workspace({
     content = <NationalIdGate onSaved={setUser} />;
   return (
     <div
-      className={"workspace tw:min-h-[100svh] tw:flex tw:bg-[#f6f7f3]" + (collapsed ? " menu-collapsed" : "")}
+      className={"workspace" + (collapsed ? " menu-collapsed" : "")}
       data-role={role}
       data-section={section}
     >
-      <aside className="sidebar tw:w-60.5 tw:shrink-0 tw:bg-[#fffef9] tw:border-l tw:border-l-line tw:fixed tw:right-0 tw:top-0 tw:bottom-0 tw:z-30 tw:flex tw:flex-col tw:py-0 tw:px-[17px] tw:wide:w-65 tw:below-1200:w-[215px] tw:below-1200:py-0 tw:below-1200:px-3">
-        <div className="sidebar-brand tw:pt-[29px] tw:px-[17px] tw:pb-6 tw:flex tw:justify-between tw:items-center">
+      <aside className="sidebar">
+        <div className="sidebar-brand">
           <Brand />
           <button
             type="button"
-            className="icon-btn"
-            aria-label="جمع کردن منو"
+            className="icon-btn sidebar-toggle"
+            aria-label={collapsed ? "باز کردن منو" : "جمع کردن منو"}
             onClick={() => {
-              setCollapsed(true);
-              localStorage.setItem("alamut-sidebar", "collapsed");
+              const next = !collapsed;
+              setCollapsed(next);
+              localStorage.setItem(
+                "alamut-sidebar",
+                next ? "collapsed" : "open",
+              );
             }}
           >
             <PanelRight size={18} />
           </button>
         </div>
-        <div className="workspace-label tw:flex tw:items-center tw:gap-2 tw:border tw:border-[#e1e8dc] tw:bg-[#f5f7ef] tw:mt-0 tw:mx-[7px] tw:mb-[25px] tw:py-2.5 tw:px-3 tw:rounded-[7px] tw:text-[11px]">
-          <span className="tw:inline-block tw:w-1.5 tw:h-1.5 tw:rounded-full tw:bg-brand tw:shrink-0" />
+        <div className="workspace-label">
+          <span className="teal-dot" />
           {roles[role]}
           <small>فضای کار شما</small>
         </div>
         <nav aria-label="منوی پنل">
+          {role === "owner" && (
+            <Link
+              href={base + "/shipments/new"}
+              className={"nav-create" + (isNew ? " active" : "")}
+              aria-current={isNew ? "page" : undefined}
+              aria-label="ثبت بار"
+            >
+              <Plus size={20} strokeWidth={2.2} />
+              <span>ثبت بار</span>
+            </Link>
+          )}
           {visibleNav.map((n) => (
             <Link
               key={n.key}
               href={base + (n.key === "dashboard" ? "/app" : "/" + n.key)}
-              className={section === n.key ? "active" : ""}
-              aria-current={section === n.key ? "page" : undefined}
+              className={
+                section === n.key && !(n.key === "shipments" && isNew)
+                  ? "active"
+                  : ""
+              }
+              aria-current={
+                section === n.key && !(n.key === "shipments" && isNew)
+                  ? "page"
+                  : undefined
+              }
+              aria-label={n.label}
             >
               <n.icon size={20} strokeWidth={1.7} />
               <span>{n.label}</span>
               {n.key === "notifications" && !!dash?.notifications && (
                 <small>{number(dash.notifications)}</small>
               )}
-              {section === n.key && <i />}
+              {section === n.key && !(n.key === "shipments" && isNew) && <i />}
             </Link>
           ))}
         </nav>
-        <div className="sidebar-bottom tw:mt-auto tw:pt-4 tw:shrink-0">
-          <div className="sidebar-help tw:bg-[#f1f3e9] tw:border tw:border-[#e8ebdf] tw:rounded-[9px] tw:text-center tw:pt-5 tw:px-2.5 tw:pb-4 tw:mt-0 tw:mx-1.5 tw:mb-[17px] tw:text-[#557653] tw:below-1200:py-4 tw:below-1200:px-2">
+        <div className="sidebar-bottom">
+          <div className="sidebar-help">
             <ShieldCheck size={25} strokeWidth={1.4} />
             <b>همراه شما در مسیر</b>
             <p>سؤالی دارید؟ ما اینجاییم.</p>
@@ -889,14 +930,14 @@ export default function Workspace({
               گفت‌وگو با پشتیبانی <ArrowLeft size={15} />
             </Link>
           </div>
-          <button className="tw:flex tw:items-center tw:gap-[13px] tw:text-[#91968a] tw:bg-transparent tw:py-3.5 tw:px-[23px] tw:border-t tw:border-t-line tw:w-full tw:text-[11px]" onClick={() => void logout()}>
+          <button className="logout" onClick={() => void logout()}>
             <LogOut size={18} />
-            خروج از حساب
+            <span>خروج از حساب</span>
           </button>
         </div>
       </aside>
-      <div className="workspace-body tw:mr-60.5 tw:min-w-0 tw:flex-1 tw:flex tw:flex-col tw:wide:mr-65 tw:below-1200:mr-[215px] tw:below-760:mr-0">
-        <header className="workspace-header tw:h-20 tw:bg-[#fffefa] tw:border-b tw:border-b-line tw:py-0 tw:px-10 tw:flex tw:justify-between tw:items-center tw:gap-5 tw:wide:py-0 tw:wide:px-[55px] tw:below-1200:py-0 tw:below-1200:px-6 tw:below-760:h-[67px] tw:below-760:py-0 tw:below-760:px-4 tw:below-760:gap-1.5">
+      <div className="workspace-body">
+        <header className="workspace-header">
           <div className="desktop-crumb">
             <span className="muted">فضای کار {roles[role]}</span>
             <ChevronLeft size={13} />
@@ -917,39 +958,11 @@ export default function Workspace({
               </span>
             )}
             <span className="app-heading-copy">
-              <small>الموت · {roles[role]}</small>
+              <small>نقطه بار · {roles[role]}</small>
               <b>{isNew ? "ثبت درخواست حمل" : title}</b>
             </span>
           </div>
           <div>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={collapsed ? "باز کردن منو" : "جمع کردن منو"}
-              onClick={() => {
-                const next = !collapsed;
-                setCollapsed(next);
-                localStorage.setItem(
-                  "alamut-sidebar",
-                  next ? "collapsed" : "open",
-                );
-              }}
-            >
-              <PanelRight size={18} />
-            </button>
-            <button
-              type="button"
-              className="icon-btn"
-              aria-label={dark ? "زمینه روشن" : "زمینه تیره"}
-              onClick={() => {
-                const next = !dark;
-                setDark(next);
-                document.documentElement.dataset.theme = next ? "dark" : "light";
-                localStorage.setItem("alamut-theme", next ? "dark" : "light");
-              }}
-            >
-              {dark ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
             <button
               className="icon-btn"
               onClick={() => {
@@ -960,25 +973,24 @@ export default function Workspace({
             >
               <RefreshCw size={18} />
             </button>
+            <NotificationBell
+              base={base}
+              count={dash?.notifications || 0}
+            />
+            <span className="header-divider" />
             <Link
-              className="icon-btn notification-btn tw:relative tw:text-[#71816d]"
-              href={base + "/notifications"}
-              aria-label="اعلان‌ها"
-              aria-current={section === "notifications" ? "page" : undefined}
-            >
-              <Bell size={20} />
-              {!!dash?.notifications && <i />}
-            </Link>
-            <span className="header-divider tw:below-760:my-0 tw:below-760:mx-1.5 tw:h-7 tw:w-px tw:bg-line tw:my-0 tw:mx-[5px]" />
-            <Link
-              className="header-user tw:flex tw:items-center tw:gap-2.5"
+              className="header-user"
               href={base + "/settings"}
               aria-label={
                 user ? "حساب کاربری «" + user.name + "»" : "حساب کاربری"
               }
             >
-              <span className="avatar tw:w-[35px] tw:h-[35px] tw:bg-[#e9eddf] tw:border tw:border-[#e0e6d6] tw:text-[#687c56] tw:rounded-full tw:grid tw:place-items-center tw:font-semibold" aria-hidden="true">
-                {user?.first_name?.[0] || "م"}
+              <span className="avatar" aria-hidden="true">
+                {user?.avatar_url ? (
+                  <img src={user.avatar_url} alt="" />
+                ) : (
+                  user?.first_name?.[0] || "م"
+                )}
               </span>
               <span>
                 <b>{user?.name || "حساب کاربری"}</b>
@@ -987,7 +999,7 @@ export default function Workspace({
             </Link>
           </div>
         </header>
-        <main id="main" className="workspace-main tw:w-full tw:my-0 tw:mx-auto tw:pt-[33px] tw:px-10 tw:flex-1 tw:wide:py-[43px] tw:wide:px-[55px] tw:below-1200:py-6.5 tw:below-1200:px-6 tw:below-760:pt-[25px] tw:below-760:px-[17px] tw:below-760:pb-[35px] tw:max-w-[1640px] tw:pb-[max(32px,env(safe-area-inset-bottom))]">
+        <main id="main" className="workspace-main">
           <PWA panel={panelPaths[role] as PanelKey} />
           {authError ? (
             <PanelError
@@ -996,12 +1008,12 @@ export default function Workspace({
             />
           ) : null}
           {demo && (
-            <p className="demo-banner tw:bg-[#f0f3e8] tw:border tw:border-dashed tw:border-[#dce4cf] tw:py-[7px] tw:px-3 tw:rounded-[6px] tw:mb-5 tw:below-760:mb-4.5 tw:text-[#64745e] tw:text-[11px]">
+            <p className="demo-banner">
               محیط آزمایشی · حساب‌ها و محموله‌های اولیه، داده نمونه هستند.
             </p>
           )}
           {authError ? null : error ? (
-            <div className="error-state tw:p-15 tw:text-center">
+            <div className="error-state">
               <h2>دریافت اطلاعات انجام نشد</h2>
               <p className="error" role="alert">
                 {error}
@@ -1027,8 +1039,8 @@ export default function Workspace({
             </PanelBoundary>
           )}
         </main>
-        <footer className="workspace-footer tw:flex tw:justify-between tw:border-t tw:border-t-[#e4e9dd] tw:py-[15px] tw:px-10 tw:below-760:py-3.5 tw:below-760:px-[17px] tw:text-[#64745e] tw:text-[12px]">
-          <span>الموت · هر مسیر، یک تعهد است.</span>
+        <footer className="workspace-footer">
+          <span>نقطه بار · هر مسیر، یک تعهد است.</span>
           <Link href={siteHref("/help#" + role)}>راهنمای پنل</Link>
         </footer>
       </div>
@@ -1042,7 +1054,7 @@ export default function Workspace({
         />
       )}
       {toast && (
-        <div className="toast tw:fixed tw:bottom-[25px] tw:left-7.5 tw:z-100 tw:bg-[#1b493f] tw:text-[#f1f5e9] tw:shadow-[0_10px_45px_#163c3726] tw:py-[15px] tw:px-[17px] tw:rounded-[10px] tw:flex tw:items-center tw:gap-5 tw:text-[12px] tw:max-w-[min(600px,calc(100%_-_40px))] tw:below-760:left-[17px] tw:below-760:bottom-[17px] tw:below-760:text-[11px] tw:below-760:py-3 tw:below-760:px-3.5" role="status">
+        <div className="toast" role="status">
           <span>{toast}</span>
           <button
             className="icon-btn"

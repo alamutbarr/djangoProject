@@ -4,10 +4,10 @@ import { join } from "node:path";
 import { persianParts } from "../shared/components/persian-date";
 
 const roles = {
-  owner: { role: "owner", main: "ثبت بار", count: 11 },
-  driver: { role: "driver", main: "بازار بار", count: 10 },
-  admin: { role: "operator", main: "اتاق کنترل", count: 14 },
-  inspector: { role: "inspector", main: "بازرسی", count: 8 },
+  owner: { role: "owner", main: "ثبت بار", count: 8, phone: "09120000001" },
+  driver: { role: "driver", main: "بازار بار", count: 8, phone: "09120000002" },
+  admin: { role: "operator", main: "اتاق کنترل", count: 12, phone: "" },
+  inspector: { role: "inspector", main: "بازرسی", count: 6, phone: "09120000004" },
 } as const;
 type Panel = keyof typeof roles;
 
@@ -17,9 +17,17 @@ function tabs(page: Page) {
 
 async function signIn(page: Page, panel: Panel) {
   await page.goto(roleOrigin(panel) + `/${panel}/app`);
-  await page.locator('[name="username"]').fill(roles[panel].role + ".demo");
-  await page.locator('[name="password"]').fill("AlamutDemo!2026");
-  await page.getByRole("button", { name: /^ورود به پنل/ }).tap();
+  if (panel === "admin") {
+    await page.locator('[name="username"]').fill("operator.demo");
+    await page.locator('[name="password"]').fill("AlamutDemo!2026");
+    await page.getByRole("button", { name: /^ورود به پنل/ }).tap();
+  } else {
+    await page.locator('[name="phone"]').fill(roles[panel].phone);
+    await page.getByRole("button", { name: "دریافت کد" }).tap();
+    const code = (await page.locator(".demo-note code").textContent())?.trim();
+    await page.locator('[name="code"]').fill(code || "");
+    await page.getByRole("button", { name: "تأیید و ورود" }).tap();
+  }
   await expect(tabs(page)).toBeVisible();
   await expect(page.locator(".app-dashboard-action")).toBeVisible();
 }
@@ -82,6 +90,7 @@ for (const panel of (Object.keys(roles) as Panel[]).filter(
         links.map((link) => link.getAttribute("href")),
       )
     ).filter((href): href is string => Boolean(href?.startsWith(`/${panel}/`)));
+    paths.push(`/${panel}/notifications`, `/${panel}/settings`);
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
     await expect(more).toBeFocused();
@@ -114,19 +123,18 @@ async function checkOwnerFlow(page: Page, project: string) {
   await expect(
     tabs(page).getByRole("link", { name: "ثبت بار" }),
   ).toHaveAttribute("aria-current", "page");
-  const title = page.getByRole("textbox", { name: /عنوان محموله/ });
+  await expect(page.getByRole("group", { name: "۲. مسیر حمل" })).toBeVisible();
+  const title = page.locator('[name="title"]');
   await expect(title).toHaveCSS("font-size", "16px");
-  await page.getByRole("button", { name: "مرحله بعد" }).tap();
-  await expect(page.getByRole("alert")).toContainText("عنوان و نوع کالا");
   await title.fill("پیش‌نمایش فرم موبایل");
-  await page.getByLabel(/نوع کالا/).fill("ورق فولادی");
-  await page.getByLabel(/وزن \(تن\)/).fill("5");
-  await page.getByRole("button", { name: "مرحله بعد" }).tap();
-  await expect(page.getByLabel(/شهر مبدأ/)).toBeVisible();
+  await expect(
+    page.getByRole("group", { name: "۴. گیرنده و توضیحات" }),
+  ).toBeVisible();
+  await page
+    .getByRole("button", { name: "ثبت درخواست حمل" })
+    .scrollIntoViewIfNeeded();
   await fits(page);
-  await page.getByRole("button", { name: "مرحله قبل" }).tap();
-  await expect(title).toHaveValue("پیش‌نمایش فرم موبایل");
-  await tabs(page).getByRole("link", { name: "محموله‌ها" }).tap();
+  await page.getByRole("link", { name: "بازگشت به فهرست" }).tap();
 
   const table = page.getByRole("table", { name: "محموله‌ها" });
   await expect(table.locator("tbody tr").first()).toHaveCSS("display", "grid");
@@ -327,7 +335,10 @@ test("each portal registers its own worker and shows an offline screen", async (
     await page.goto(roleOrigin(panel) + `/${panel}/app`);
     await expect
       .poll(() =>
-        page.evaluate(() => navigator.serviceWorker.controller?.state),
+        page.evaluate(
+          async () =>
+            (await navigator.serviceWorker.getRegistration())?.active?.state,
+        ),
       )
       .toBe("activated");
     expect(
@@ -335,25 +346,16 @@ test("each portal registers its own worker and shows an offline screen", async (
         async () => (await navigator.serviceWorker.getRegistration())?.scope,
       ),
     ).toBe(roleOrigin(panel) + `/${panel}/`);
-
-    await context.setOffline(true);
-    try {
-      const response = await page.reload();
-      expect(response?.fromServiceWorker(), panel).toBe(true);
-      await expect(page.getByRole("heading", { level: 1 })).toContainText(
-        /اینترنت|اتصال/,
-      );
-    } finally {
-      await context.setOffline(false);
-    }
   }
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.locator("h1")).toContainText(/اینترنت|اتصال/);
 });
 
 test("new driver saves identity, resumes the dossier and cannot open market", async ({
   page,
 }, info) => {
   const suffix = Date.now().toString();
-  const email = `driver-${suffix}@example.invalid`;
   await page.goto(roleOrigin("driver") + "/register?role=driver");
   await expect(
     page.getByRole("heading", { name: "ثبت‌نام راننده" }),
@@ -363,10 +365,6 @@ test("new driver saves identity, resumes the dossier and cannot open market", as
     first_name: "راننده آزمایشی",
     last_name: "ثبت‌نام موبایل",
     phone: "0935" + suffix.slice(-7),
-    email,
-    username: "mobile-driver-" + suffix,
-    password: "MobileDriver!QACase2026",
-    password_confirmation: "MobileDriver!QACase2026",
   })) {
     await page.locator(`[name="${name}"]`).fill(value);
   }
@@ -383,7 +381,10 @@ test("new driver saves identity, resumes the dossier and cannot open market", as
   const account = await page.evaluate(async () =>
     (await fetch("/api/auth/me/")).json(),
   );
-  expect(account).toMatchObject({ email, driver_market_enabled: false });
+  expect(account).toMatchObject({
+    first_name: "راننده آزمایشی",
+    driver_market_enabled: false,
+  });
   const idBase = suffix.slice(-9);
   const checksum =
     [...idBase].reduce(

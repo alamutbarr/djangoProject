@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { article } from "@/lib/articles";
+import { article, articles, readingMinutes } from "@/lib/articles";
 import { siteUrl } from "@/lib/seo";
 import PublicShell from "@/components/public-shell";
 type Props = { params: Promise<{ slug: string }> };
@@ -25,11 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         url: "/articles/" + a.slug,
         publishedTime: a.published_at,
         modifiedTime: a.updated_at,
-        images: [{ url: "/alamut-road.jpg", alt: "راهنمای حمل‌ونقل الموت" }],
+        images: [{ url: "/alamut-road.jpg", alt: "راهنمای حمل‌ونقل نقطه بار" }],
       },
     };
   } catch {
-    return { title: "مقالات الموت", robots: { index: false, follow: false } };
+    return { title: "مقالات نقطه بار", robots: { index: false, follow: false } };
   }
 }
 export default async function Article({ params }: Props) {
@@ -51,6 +51,20 @@ export default async function Article({ params }: Props) {
     );
   }
   if (!a) notFound();
+  let related: Awaited<ReturnType<typeof articles>> = null;
+  try {
+    related = await articles(1);
+  } catch {
+    related = null;
+  }
+  const pool = related?.results ?? [];
+  const same = pool.filter(
+    (item) => item.slug !== a.slug && item.category === a.category,
+  );
+  const rest = pool.filter(
+    (item) => item.slug !== a.slug && item.category !== a.category,
+  );
+  const others = [...same, ...rest].slice(0, 4);
   const blocks = a.body.split(/\n\s*\n/);
   const schema = {
     "@context": "https://schema.org",
@@ -59,64 +73,102 @@ export default async function Article({ params }: Props) {
     description: a.summary,
     datePublished: a.published_at,
     dateModified: a.updated_at,
-    author: { "@type": "Organization", name: "تحریریه الموت" },
-    publisher: { "@type": "Organization", name: "الموت" },
+    author: { "@type": "Organization", name: "تحریریه نقطه بار" },
+    publisher: { "@type": "Organization", name: "نقطه بار" },
     image: siteUrl + "/alamut-road.jpg",
     mainEntityOfPage: siteUrl + "/articles/" + a.slug,
     inLanguage: "fa-IR",
   };
   return (
     <PublicShell>
-      <main id="main" className="content-page article-detail">
-        <nav className="breadcrumbs tw:mt-[35px] tw:text-[#6e7e63] tw:text-[13px]">
-          <Link href="/">خانه</Link>
-          <Link href="/articles"> / مقالات</Link>
-          <span> / {a.category}</span>
-        </nav>
-        <header className="content-hero">
-          <span className="eyebrow">{a.category}</span>
-          <h1>{a.title}</h1>
-          <p>{a.summary}</p>
-          <div className="article-meta tw:flex tw:gap-6 tw:flex-wrap tw:text-[#71827a] tw:text-[13px] tw:my-4.5 tw:mx-0">
-            <span>تحریریه الموت</span>
-            <time dateTime={a.published_at}>
-              {new Date(a.published_at).toLocaleDateString("fa-IR")}
-            </time>
-            <span>
-              {Math.max(
-                1,
-                Math.ceil(a.body.split(/\s+/).length / 180),
-              ).toLocaleString("fa-IR")}{" "}
-              دقیقه مطالعه
-            </span>
-          </div>
-        </header>
-        <article className="article-body tw:max-w-[760px] tw:text-[17px] tw:leading-[2.3] tw:below-600:text-[16px]">
-          {blocks.map((block, i) => {
-            const lines = block.split("\n");
-            return (
-              <section key={i}>
-                {lines[0].startsWith("## ") ? (
-                  <>
-                    <h2>{lines[0].slice(3)}</h2>
-                    <p>{lines.slice(1).join("\n")}</p>
-                  </>
-                ) : (
-                  <p>{block}</p>
-                )}
-              </section>
-            );
-          })}
-        </article>
-        <aside className="content-cta tw:border-t tw:border-t-line tw:below-600:items-stretch tw:mt-12 tw:pt-8 tw:flex tw:items-center tw:gap-4.5 tw:flex-wrap">
-          <h2>قدم بعدی شما</h2>
-          <Link className="btn" href="/apps">
-            ورود به پنل مناسب
-          </Link>
-          <Link className="secondary-btn" href="/articles">
-            راهنماهای دیگر
-          </Link>
-        </aside>
+      <main id="main" className="content-page article-read">
+        <div className="read-layout">
+          <article className="read-main">
+            <nav className="breadcrumbs">
+              <Link href="/">خانه</Link>
+              <Link href="/articles"> / مقالات</Link>
+              <span> / {a.category}</span>
+            </nav>
+            <img className="read-cover" src="/alamut-road.jpg" alt="" />
+            <header className="content-hero">
+              <span className="eyebrow">{a.category}</span>
+              <h1>{a.title}</h1>
+              <p>{a.summary}</p>
+              <div className="article-meta">
+                <span>تحریریه نقطه بار</span>
+                <time dateTime={a.published_at}>
+                  {new Date(a.published_at).toLocaleDateString("fa-IR")}
+                </time>
+                <span>
+                  {readingMinutes(a.body).toLocaleString("fa-IR")} دقیقه مطالعه
+                </span>
+              </div>
+            </header>
+            <div className="article-body">
+              {blocks.map((block, i) => {
+                const lines = block.split("\n");
+                return (
+                  <section key={i}>
+                    {lines[0].startsWith("## ") ? (
+                      <>
+                        <h2>{lines[0].slice(3)}</h2>
+                        {lines.slice(1).join("\n").trim() ? (
+                          <p>{lines.slice(1).join("\n")}</p>
+                        ) : null}
+                      </>
+                    ) : (
+                      <p>{block}</p>
+                    )}
+                  </section>
+                );
+              })}
+            </div>
+          </article>
+          <aside className="read-side" aria-label="نوشته‌های دیگر">
+            <div className="read-side-brand">
+              <b>
+                <em>نقطه</em> بار
+              </b>
+            </div>
+            <form className="read-side-search" action="/articles">
+              <label>
+                جستجو در نوشته‌ها
+                <input
+                  type="search"
+                  name="q"
+                  placeholder="جستجو در نوشته‌ها"
+                  maxLength={100}
+                />
+              </label>
+            </form>
+            <h2>نوشته‌های دیگر</h2>
+            {others.length ? (
+              <ul>
+                {others.map((item) => (
+                  <li key={item.slug}>
+                    <Link href={"/articles/" + item.slug}>
+                      <span>
+                        <small>{item.category}</small>
+                        <strong>{item.title}</strong>
+                        <em>
+                          {new Date(item.published_at).toLocaleDateString("fa-IR")}
+                          {" · "}
+                          {readingMinutes(item.body).toLocaleString("fa-IR")} دقیقه
+                        </em>
+                      </span>
+                      <img src="/alamut-road.jpg" alt="" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p>نوشتهٔ دیگری منتشر نشده است.</p>
+            )}
+            <Link className="read-side-all" href="/articles">
+              همه مطالب
+            </Link>
+          </aside>
+        </div>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{

@@ -8,7 +8,8 @@ import Recovery from "@/components/recovery";
 import InputNormalizer from "@/components/input-normalizer";
 import { PanelBoundary } from "@/components/panel-feedback";
 import { panelApps, validPanelRoute } from "@/lib/panels";
-import "./styles.css";
+import "../shared/styles/globals.css";
+import "../shared/styles/mobile-workspace.css";
 
 export type Panel = "driver" | "owner" | "inspector";
 function Application({ panel }: { panel: Panel }) {
@@ -28,7 +29,7 @@ function Application({ panel }: { panel: Panel }) {
   const [role, section = "app", detailId] = parts;
   if (role !== panel || !validPanelRoute(panel, parts.slice(1)))
     return (
-      <main id="main" className="empty tw:py-[55px] tw:px-[25px] tw:flex tw:items-center tw:flex-col tw:justify-center tw:min-h-55 tw:text-center tw:text-[#9baa91]">
+      <main id="main" className="empty">
         <h1>این صفحه در دسترس نیست.</h1>
         <a className="btn" href={`/${panel}/app`}>
           ورود به برنامه

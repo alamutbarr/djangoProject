@@ -1,419 +1,719 @@
 .workspace-header > .app-heading,
+.app-tabs,
 .app-dashboard-action,
 .ticket-back,
 .app-record-action-label {
-  @apply tw:hidden;
+  display: none;
 }
 
 .form-section {
-  @apply tw:min-inline-0 tw:[border:1px_solid_var(--line)];
-  @apply tw:rounded-[12px] tw:p-4 tw:[margin:0_0_18px];
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 0 0 18px;
 }
 .form-section legend {
-  @apply tw:px-1.5 tw:text-[14px];
-  @apply tw:font-bold;
+  padding-inline: 6px;
+  font-size: 14px;
+  font-weight: 700;
 }
 .onboarding-progress {
-  @apply tw:flex tw:flex-wrap tw:items-center tw:gap-3 tw:p-4 tw:[border:1px_solid_var(--line)];
-  @apply tw:rounded-[14px] tw:bg-white;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #fff;
 }
 .onboarding-progress > div {
-  @apply tw:[flex:1_1_240px] tw:min-w-0 tw:grid tw:gap-1;
+  flex: 1 1 240px;
+  min-width: 0;
+  display: grid;
+  gap: 4px;
 }
 .onboarding-progress span {
-  @apply tw:text-muted;
+  color: var(--muted);
 }
 .onboarding-progress progress {
-  @apply tw:order-1 tw:w-full tw:accent-[var(--app-accent,#265e45)];
+  order: 1;
+  width: 100%;
+  accent-color: var(--app-accent, #265e45);
 }
 .onboarding-steps button:disabled {
-  @apply tw:opacity-55;
+  opacity: 0.55;
 }
 
 @media (max-width: 760px),
   (max-width: 950px) and (max-height: 500px) and (pointer: coarse) {
-  .workspace {
+  html:has(.workspace, .mobile-public) {
+    scroll-padding-block: calc(72px + env(safe-area-inset-top))
+      calc(78px + env(safe-area-inset-bottom));
+  }
+  .workspace,
+  .auth-layout,
+  .mobile-public {
     --app-accent: #086b73;
     --app-tint: #e3f3f2;
     --app-surface: #f3f7f5;
   }
-  .workspace {
+  :is(.workspace, .auth-layout)[data-role="driver"] {
+    --app-accent: #265e45;
+    --app-tint: #e4f1e8;
+  }
+  :is(.workspace, .auth-layout)[data-role="operator"] {
+    --app-accent: #224e60;
+    --app-tint: #e5eff4;
+  }
+  :is(.workspace, .auth-layout)[data-role="inspector"] {
+    --app-accent: #78532f;
+    --app-tint: #f6ecdd;
+  }
+  .workspace,
+  .mobile-public {
     --app-tab-height: 69px;
     --app-gutter: clamp(12px, 4vw, 22px);
     --app-start: max(var(--app-gutter), env(safe-area-inset-right));
     --app-end: max(var(--app-gutter), env(safe-area-inset-left));
   }
   .workspace {
-    @apply tw:bg-app-surface tw:min-h-[100dvh];
+    background: var(--app-surface);
+    min-height: 100dvh;
   }
   .workspace .sidebar,
+  .workspace.menu-collapsed .sidebar,
   .workspace-header > .desktop-crumb,
   .workspace .header-divider,
   .workspace .header-user > span:last-child,
   .workspace .workspace-footer,
   .workspace .desktop-back,
   .workspace .attention-card {
-    @apply tw:hidden;
+    display: none;
   }
-  .workspace-body {
-    @apply tw:block tw:ms-0;
+  .workspace-body,
+  .workspace.menu-collapsed .workspace-body {
+    display: block;
+    margin-inline-start: 0;
+    margin-right: 0;
   }
   .workspace .workspace-header {
-    @apply tw:sticky tw:[inset-block-start:0] tw:z-30 tw:h-auto
-      tw:min-h-[calc(62px_+_env(safe-area-inset-top))]
-      tw:[padding:calc(7px_+_env(safe-area-inset-top))_var(--app-start)_7px_var(--app-end)]
-      tw:bg-white tw:gap-1;
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 30;
+    height: auto;
+    min-height: calc(62px + env(safe-area-inset-top));
+    padding: calc(7px + env(safe-area-inset-top)) var(--app-start) 7px
+      var(--app-end);
+    background: #fff;
+    gap: 4px;
   }
   .workspace-header > .app-heading {
-    @apply tw:flex tw:min-w-0 tw:gap-[7px];
+    display: flex;
+    min-width: 0;
+    gap: 7px;
   }
   .app-heading-copy {
-    @apply tw:grid tw:min-w-0 tw:leading-[1.5];
+    display: grid;
+    min-width: 0;
+    line-height: 1.5;
   }
   .app-heading-copy small {
-    @apply tw:text-app-accent tw:text-[11px];
-    @apply tw:font-bold;
+    color: var(--app-accent);
+    font-size: 11px;
+    font-weight: 700;
   }
   .app-heading-copy b {
-    @apply tw:overflow-hidden tw:[text-overflow:ellipsis] tw:whitespace-nowrap tw:text-[15px];
-    @apply tw:font-bold;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 15px;
+    font-weight: 700;
   }
   .app-mark,
   .workspace .app-back {
-    @apply tw:flex-none tw:grid tw:place-items-center tw:w-11 tw:h-11 tw:rounded-[13px]
-      tw:bg-app-tint tw:text-app-accent;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 13px;
+    background: var(--app-tint);
+    color: var(--app-accent);
   }
   .workspace-header > div:last-child {
-    @apply tw:flex-none tw:gap-0;
+    flex: none;
+    gap: 0;
   }
   .workspace .header-user {
-    @apply tw:justify-center tw:min-w-11 tw:min-h-11;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
   }
   .workspace .header-user .avatar {
-    @apply tw:bg-app-tint tw:text-app-accent tw:[border:0] tw:text-[15px];
+    background: var(--app-tint);
+    color: var(--app-accent);
+    border: 0;
+    font-size: 15px;
   }
   .workspace .notification-btn[aria-current] {
-    @apply tw:bg-app-tint tw:text-app-accent;
+    background: var(--app-tint);
+    color: var(--app-accent);
+  }
+  .app-tabs {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 35;
+    display: flex;
+    padding: 5px var(--app-start) calc(5px + env(safe-area-inset-bottom))
+      var(--app-end);
+    min-height: calc(var(--app-tab-height) + env(safe-area-inset-bottom));
+    background: #fff;
+    border-top: 1px solid #dfe8e3;
+    box-shadow: 0 -4px 24px #183e4610;
+  }
+  .app-tabs > :is(a, button) {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 52px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.2;
+    text-align: center;
+    color: #46605b;
+    background: transparent;
+  }
+  .app-tab-icon {
+    display: grid;
+    place-items: center;
+    min-width: 40px;
+    min-height: 30px;
+    border-radius: 10px;
+  }
+  .app-tabs :is([aria-current], .app-tab-selected) {
+    color: var(--app-accent);
+  }
+  .app-tabs :is([aria-current], .app-tab-selected) .app-tab-icon {
+    background: var(--app-tint);
+  }
+  .app-tabs .app-tab-primary .app-tab-icon {
+    background: var(--app-accent);
+    color: #fff;
+  }
+  .app-tabs .app-tab-primary[aria-current] .app-tab-icon {
+    outline: 2px solid var(--app-accent);
+    outline-offset: 2px;
+  }
+  .mobile-public {
+    padding-bottom: calc(var(--app-tab-height) + env(safe-area-inset-bottom));
+  }
+  .mobile-public .site-header {
+    padding-inline: var(--app-start) var(--app-end);
+  }
+  .mobile-public .site-mobile-menu a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+  }
+  .mobile-public .site-mobile-menu nav {
+    gap: 2px;
+    max-height: 67dvh;
+    overflow: auto;
   }
   .workspace .workspace-main {
-    @apply       tw:[padding:16px_var(--app-start)_calc(var(--app-tab-height)_+_24px_+_env(safe-area-inset-bottom))_var(--app-end)]
-      tw:text-[14px];
+    padding: 16px var(--app-start)
+      calc(var(--app-tab-height) + 24px + env(safe-area-inset-bottom))
+      var(--app-end);
+    font-size: 14px;
   }
   .workspace .workspace-main > * {
-    @apply tw:min-w-0;
+    min-width: 0;
   }
   .workspace .toast {
-    @apply       tw:inset-[auto_var(--app-start)_calc(var(--app-tab-height)_+_10px_+_env(safe-area-inset-bottom))_var(--app-end)]
-      tw:max-w-none tw:justify-between tw:py-2 tw:px-3 tw:text-[13px];
+    inset: auto var(--app-start)
+      calc(var(--app-tab-height) + 10px + env(safe-area-inset-bottom))
+      var(--app-end);
+    max-width: none;
+    justify-content: space-between;
+    padding: 8px 12px;
+    font-size: 13px;
   }
   .workspace .icon-btn,
   .workspace :is(.btn, .secondary-btn, .danger-btn, .upload-btn),
-  .workspace .app-menu-links > * {
-    @apply tw:min-h-11;
+  .workspace .app-menu-links > *,
+  .auth-layout .icon-btn,
+  .auth-layout .btn {
+    min-height: 44px;
   }
-  .workspace .icon-btn {
-    @apply tw:min-w-11;
+  .workspace .icon-btn,
+  .auth-layout .icon-btn {
+    min-width: 44px;
   }
   .workspace :is(.btn, .secondary-btn, .danger-btn, .upload-btn) {
-    @apply tw:text-[13px];
+    font-size: 13px;
   }
-  .workspace .btn {
-    @apply tw:bg-app-accent;
+  .workspace .btn,
+  .role-auth .btn {
+    background: var(--app-accent);
   }
   .workspace :is(.page-heading, .card-head) :is(h1, h2),
   .workspace .welcome h1 {
-    @apply tw:wrap-anywhere;
+    overflow-wrap: anywhere;
   }
   .workspace :is(.page-heading, .form-card .card-head) h1 {
-    @apply tw:text-[clamp(22px,6vw,29px)];
-    @apply tw:leading-[1.55];
+    font-size: clamp(22px, 6vw, 29px);
+    line-height: 1.55;
   }
   .workspace :is(.page-heading, .card-head, .welcome) p {
-    @apply tw:text-[13px];
-    @apply tw:leading-[1.8];
+    font-size: 13px;
+    line-height: 1.8;
   }
   .workspace .card-head h2 {
-    @apply tw:text-[16px];
+    font-size: 16px;
   }
   .workspace .page-heading {
-    @apply tw:gap-3 tw:mb-4;
+    gap: 12px;
+    margin-bottom: 16px;
   }
   .workspace .page-heading > :is(.btn, .secondary-btn) {
-    @apply tw:self-stretch tw:justify-center;
+    align-self: stretch;
+    justify-content: center;
   }
   .workspace .page-heading > .badge {
-    @apply tw:[align-self:start] tw:mt-0;
+    align-self: start;
+    margin-top: 0;
   }
   .workspace .card {
-    @apply tw:rounded-[16px];
+    border-radius: 16px;
   }
   .workspace .badge {
-    @apply tw:max-w-full tw:w-fit tw:whitespace-normal tw:text-[11px];
+    max-width: 100%;
+    width: fit-content;
+    white-space: normal;
+    font-size: 11px;
   }
   .workspace .welcome {
-    @apply tw:[align-items:start] tw:my-[2px_14px];
+    align-items: start;
+    margin-block: 2px 14px;
   }
   .workspace .welcome h1 {
-    @apply tw:text-[clamp(21px,5.8vw,28px)];
+    font-size: clamp(21px, 5.8vw, 28px);
   }
   .workspace .welcome .eyebrow {
-    @apply tw:text-[11px];
+    font-size: 11px;
   }
   .workspace .today {
-    @apply tw:flex-none tw:min-w-auto;
+    flex: none;
+    min-width: auto;
   }
   .workspace .today b {
-    @apply tw:text-[11px]!;
+    font-size: 11px !important;
   }
   .app-dashboard-action {
-    @apply tw:grid tw:grid-cols-[44px_minmax(0,1fr)_auto] tw:gap-2.5 tw:items-center tw:mb-3.5 tw:p-3.5
-      tw:rounded-[16px] tw:bg-app-accent tw:text-white;
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 14px;
+    padding: 14px;
+    border-radius: 16px;
+    background: var(--app-accent);
+    color: #fff;
   }
   .app-dashboard-action :is(strong, small) {
-    @apply tw:block;
+    display: block;
   }
   .app-dashboard-action strong {
-    @apply tw:text-[16px];
+    font-size: 16px;
   }
   .app-dashboard-action small {
-    @apply tw:text-[12px];
-    @apply tw:leading-[1.6] tw:opacity-90;
+    font-size: 12px;
+    line-height: 1.6;
+    opacity: 0.9;
   }
   .app-action-icon {
-    @apply tw:grid tw:place-items-center tw:[aspect-ratio:1] tw:bg-[#ffffff28] tw:rounded-[12px];
+    display: grid;
+    place-items: center;
+    aspect-ratio: 1;
+    background: #ffffff28;
+    border-radius: 12px;
   }
   .workspace .stats-grid {
-    @apply tw:grid-cols-2 tw:gap-2.5;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
   }
   .workspace .stat-card {
-    @apply tw:min-w-0 tw:min-h-27.5 tw:p-3 tw:rounded-[14px];
+    min-width: 0;
+    min-height: 110px;
+    padding: 12px;
+    border-radius: 14px;
   }
   .workspace .stat-card > div {
-    @apply tw:gap-[5px];
+    gap: 5px;
   }
   .workspace .stat-card :is(span, small) {
-    @apply tw:text-[12px];
+    font-size: 12px;
   }
   .workspace .stat-card strong {
-    @apply tw:text-[clamp(19px,5.5vw,26px)] tw:wrap-anywhere;
+    font-size: clamp(19px, 5.5vw, 26px);
+    overflow-wrap: anywhere;
   }
   .workspace .card-head .text-link,
   .workspace .route-summary,
   .workspace .route-summary > a,
   .workspace .route-labels,
   .workspace .pagination {
-    @apply tw:text-[12px];
+    font-size: 12px;
   }
   .workspace .card-head .text-link,
   .workspace .route-summary > a {
-    @apply tw:min-h-11;
+    min-height: 44px;
   }
   .workspace .route-summary {
-    @apply tw:flex-wrap tw:gap-[4px_10px];
+    flex-wrap: wrap;
+    gap: 4px 10px;
   }
   .workspace .list-toolbar > * {
-    @apply tw:min-w-0;
+    min-width: 0;
   }
   .workspace .search-field {
-    @apply tw:basis-full tw:min-h-12;
+    flex-basis: 100%;
+    min-height: 48px;
   }
   .workspace .search-field input {
-    @apply tw:min-w-0;
+    min-width: 0;
   }
   .workspace .search-field .text-link {
-    @apply tw:min-h-11 tw:px-1 tw:shrink-0 tw:text-[13px];
+    min-height: 44px;
+    padding-inline: 4px;
+    flex-shrink: 0;
+    font-size: 13px;
   }
 
   .workspace .app-records {
-    @apply tw:p-2.5;
+    padding: 10px;
   }
   .app-records table,
   .app-records tbody {
-    @apply tw:block tw:min-w-0 tw:w-full;
+    display: block;
+    min-width: 0;
+    width: 100%;
   }
   .app-records thead {
-    @apply tw:absolute tw:w-px tw:h-px tw:overflow-hidden tw:[clip-path:inset(50%)];
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
   }
   .app-records tbody tr {
-    @apply tw:grid tw:grid-cols-2 tw:gap-[9px_12px] tw:p-3 tw:[border:1px_solid_#e0e9e4];
-    @apply tw:rounded-[13px] tw:bg-white;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px 12px;
+    padding: 12px;
+    border: 1px solid #e0e9e4;
+    border-radius: 13px;
+    background: #fff;
   }
   .app-records tbody tr + tr {
-    @apply tw:mt-[9px];
+    margin-top: 9px;
   }
   .app-records tbody td {
-    @apply tw:block tw:min-w-0 tw:p-0 tw:[border:0] tw:text-start tw:whitespace-normal tw:wrap-anywhere
-      tw:text-[14px];
-    @apply tw:leading-[1.65];
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    text-align: start;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    font-size: 14px;
+    line-height: 1.65;
   }
   .app-records tbody td:first-child,
   .app-records [data-wide],
   .app-records [data-actions] {
-    @apply tw:col-span-full;
+    grid-column: 1 / -1;
   }
   .app-records tbody td:first-child {
-    @apply tw:[border-bottom:1px_solid_#e7ede9] tw:pb-2 tw:font-bold;
+    border-bottom: 1px solid #e7ede9;
+    padding-bottom: 8px;
+    font-weight: 700;
   }
   .app-records [data-label]::before {
-    @apply tw:block tw:[content:attr(data-label)] tw:mb-0.5 tw:text-[#49625c] tw:text-[11px];
-    @apply tw:font-medium;
+    display: block;
+    content: attr(data-label);
+    margin-bottom: 2px;
+    color: #49625c;
+    font-size: 11px;
+    font-weight: 500;
   }
   .app-records [data-actions] :is(.secondary-btn, .text-link) {
-    @apply tw:min-h-11 tw:me-1.5;
+    min-height: 44px;
+    margin-inline-end: 6px;
   }
   .shipment-table .shipment-name {
-    @apply tw:min-h-11;
+    min-height: 44px;
   }
   .shipment-table :is(.shipment-name b, .table-route) {
-    @apply tw:text-[14px];
+    font-size: 14px;
   }
   .shipment-table :is(.shipment-name small, .table-route + small) {
-    @apply tw:text-[12px];
+    font-size: 12px;
   }
   .shipment-table .table-route {
-    @apply tw:flex-wrap;
+    flex-wrap: wrap;
   }
   .shipment-table .table-route svg {
-    @apply tw:flex-none;
+    flex: none;
   }
   .shipment-table tbody [data-actions] {
-    @apply tw:col-auto tw:[align-self:end] tw:[justify-self:end];
+    grid-column: auto;
+    align-self: end;
+    justify-self: end;
   }
   .shipment-table [data-actions] .icon-btn {
-    @apply tw:gap-[5px] tw:w-auto tw:px-2 tw:text-app-accent tw:bg-app-tint;
+    gap: 5px;
+    width: auto;
+    padding-inline: 8px;
+    color: var(--app-accent);
+    background: var(--app-tint);
   }
   .app-record-action-label {
-    @apply tw:inline tw:text-[12px];
-    @apply tw:font-bold;
+    display: inline;
+    font-size: 12px;
+    font-weight: 700;
   }
 
-  .workspace :is(input, select, textarea) {
-    @apply tw:text-[16px] tw:min-h-11;
+  .workspace :is(input, select, textarea):not([type="checkbox"], [type="radio"]),
+  .auth-layout :is(input, select, textarea):not([type="checkbox"], [type="radio"]) {
+    font-size: 16px;
+    min-height: 44px;
   }
   .workspace
     :is(input, select, textarea):not([type="checkbox"], [type="radio"]) {
-    @apply tw:max-w-full;
+    max-width: 100%;
   }
   .workspace :is(input[type="checkbox"], input[type="radio"]) {
-    @apply tw:min-h-0;
+    min-height: 0;
   }
   .workspace .form-grid {
-    @apply tw:grid-cols-[minmax(0,1fr)] tw:gap-3.5;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
   .workspace .form-grid > label {
-    @apply tw:text-[14px];
+    font-size: 14px;
   }
   .workspace .form-actions > .btn {
-    @apply tw:w-full tw:min-h-12;
+    width: 100%;
+    min-height: 48px;
   }
   .workspace .form-section {
-    @apply tw:p-[11px];
+    padding: 11px;
   }
   .workspace .shipment-actions > * {
-    @apply tw:[flex:1_1_155px] tw:justify-center;
+    flex: 1 1 155px;
+    justify-content: center;
   }
   .workspace .detail-grid > div {
-    @apply tw:min-w-0;
+    min-width: 0;
   }
   .workspace
     :is(.detail-grid dd, .list-row, .notification, .message, .ticket-item) {
-    @apply tw:wrap-anywhere;
+    overflow-wrap: anywhere;
   }
   .workspace .request-form-card {
-    @apply tw:px-3;
+    padding-inline: 12px;
   }
   .workspace .demo-banner {
-    @apply tw:text-[11px] tw:py-[7px] tw:px-2.5 tw:mb-3;
+    font-size: 11px;
+    padding: 7px 10px;
+    margin-bottom: 12px;
   }
   .workspace .pwa-toolbar {
-    @apply tw:gap-[0_10px] tw:py-0.5 tw:px-[9px];
+    gap: 0 10px;
+    padding: 2px 9px;
   }
-  .workspace .pwa-toolbar button {
-    @apply tw:min-h-11;
+  .workspace .pwa-toolbar button,
+  .app-entry-tools .pwa-toolbar button {
+    min-height: 44px;
   }
   .workspace .pwa-toolbar > span {
-    @apply tw:[flex:0_0_auto];
+    flex: 0 0 auto;
   }
   .workspace .pwa-tools {
-    @apply tw:mb-3;
+    margin-bottom: 12px;
   }
   .workspace:not([data-section="dashboard"], [data-section="settings"])
     .pwa-toolbar {
-    @apply tw:hidden;
+    display: none;
   }
   .workspace .onboarding-steps {
-    @apply tw:grid tw:grid-cols-2 tw:my-3.5 tw:p-0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: 14px;
+    padding: 0;
   }
   .workspace .onboarding-steps button {
-    @apply tw:flex tw:items-center tw:gap-[5px] tw:p-[7px] tw:min-h-12 tw:whitespace-normal
-      tw:text-[12px];
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px;
+    min-height: 48px;
+    white-space: normal;
+    font-size: 12px;
   }
   .workspace .onboarding-steps b {
-    @apply tw:flex-none tw:m-0;
+    flex: none;
+    margin: 0;
   }
   .workspace .crm-stage-tabs {
-    @apply tw:flex-wrap tw:my-3.5 tw:gap-1.5;
+    flex-wrap: wrap;
+    margin-block: 14px;
+    gap: 6px;
   }
   .workspace .crm-stage-tabs button {
-    @apply tw:min-h-11 tw:py-[5px] tw:px-2.5 tw:text-[12px];
+    min-height: 44px;
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+  .workspace .map-shell .leaflet-container {
+    max-height: min(48svh, 340px);
   }
   .tickets-layout:not(.conversation-open) .conversation,
   .tickets-layout.conversation-open .ticket-list {
-    @apply tw:hidden;
+    display: none;
   }
   .ticket-back {
-    @apply tw:inline-flex tw:min-h-11;
+    display: inline-flex;
+    min-height: 44px;
   }
   .workspace .messages {
-    @apply tw:max-h-none;
+    max-height: none;
   }
   .workspace .ticket-list {
-    @apply tw:max-h-none tw:overflow-visible;
+    max-height: none;
+    overflow: visible;
   }
   .workspace .ticket-item {
-    @apply tw:min-h-16;
+    min-height: 64px;
+  }
+
+  :is(.workspace, .mobile-public) .modal {
+    position: fixed;
+    inset: auto 0 0;
+    width: 100%;
+    max-width: none;
+    max-height: calc(100dvh - max(18px, env(safe-area-inset-top)));
+    padding: 0 var(--app-start) calc(16px + env(safe-area-inset-bottom))
+      var(--app-end);
+    border-radius: 21px 21px 0 0;
+    border: 0;
+    background: #fff;
+    overscroll-behavior: contain;
+    scroll-padding-top: 66px;
+  }
+  :is(.workspace, .mobile-public) .modal-head {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    gap: 10px;
+    min-height: 62px;
+    padding: 8px 0;
+    background: #fff;
+    margin-bottom: 14px;
   }
   .workspace .modal-head h2 {
-    @apply tw:text-[17px];
+    font-size: 17px;
   }
   .workspace .app-menu {
-    @apply tw:max-h-[min(77dvh,calc(100dvh_-_max(20px,env(safe-area-inset-top))))];
+    max-height: min(77dvh, calc(100dvh - max(20px, env(safe-area-inset-top))));
   }
   .app-menu-links {
-    @apply tw:grid tw:gap-1;
+    display: grid;
+    gap: 4px;
   }
   .app-menu-links > * {
-    @apply tw:grid tw:grid-cols-[34px_minmax(0,1fr)_auto] tw:items-center tw:gap-2 tw:py-[5px]
-      tw:px-[7px] tw:rounded-[10px] tw:text-start tw:text-[14px];
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 7px;
+    border-radius: 10px;
+    text-align: start;
+    font-size: 14px;
   }
   .app-menu-links [aria-current],
   .app-menu-icon {
-    @apply tw:bg-app-tint tw:text-app-accent;
+    background: var(--app-tint);
+    color: var(--app-accent);
   }
   .app-menu-icon {
-    @apply tw:grid tw:place-items-center tw:w-8.5 tw:h-8.5 tw:rounded-[9px];
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
   }
   .app-menu-links .app-menu-logout,
   .app-menu-logout .app-menu-icon {
-    @apply tw:text-[#9a3834];
+    color: #9a3834;
   }
   .app-menu-logout .app-menu-icon {
-    @apply tw:bg-[#fcebea];
+    background: #fcebea;
+  }
+
+  .auth-layout .auth-form-side {
+    padding-inline: max(17px, env(safe-area-inset-right))
+      max(17px, env(safe-area-inset-left));
+  }
+  .role-auth {
+    background: var(--app-surface);
+  }
+  .role-auth .auth-box {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 18px;
+  }
+  .auth-layout .auth-box > p,
+  .auth-layout .auth-box label {
+    font-size: 14px;
+  }
+  .auth-layout .auth-box .eyebrow {
+    color: var(--app-accent);
+  }
+  .app-entry-tools {
+    padding-top: max(10px, env(safe-area-inset-top));
   }
 }
 
 @media (min-width: 640px) and (max-width: 950px) and (max-height: 500px) and (pointer: coarse) {
-  .workspace {
+  .workspace,
+  .mobile-public {
     --app-tab-height: 56px;
   }
+  .app-tabs > :is(a, button) {
+    min-height: 44px;
+  }
+  .app-tab-icon {
+    min-height: 26px;
+  }
   .workspace .stats-grid {
-    @apply tw:grid-cols-4;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
 @media (max-width: 760px) and (display-mode: standalone),
   (max-width: 950px) and (max-height: 500px) and (pointer: coarse) and (display-mode: standalone) {
-  .workspace:not([data-section="settings"]) .pwa-toolbar {
-    @apply tw:hidden;
+  .workspace:not([data-section="settings"]) .pwa-toolbar,
+  .app-entry-tools .pwa-toolbar {
+    display: none;
   }
 }

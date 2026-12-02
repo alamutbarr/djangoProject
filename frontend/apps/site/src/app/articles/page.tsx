@@ -1,124 +1,46 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { articles } from "@/lib/articles";
+import ArticleLibrary, {
+  type LibraryPost,
+} from "@/components/article-library";
 import PublicShell from "@/components/public-shell";
+import { articles, readingMinutes } from "@/lib/articles";
 export const metadata: Metadata = {
   title: "مقالات و راهنمای حمل‌ونقل",
   description:
-    "راهنمای درخواست بار، مدارک راننده، بازرسی و پیگیری محموله در الموت.",
+    "راهنمای درخواست بار، مدارک راننده، بازرسی و پیگیری محموله در نقطه بار.",
   alternates: { canonical: "/articles" },
 };
 export default async function Articles({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; page?: string }>;
+  searchParams: Promise<{ q?: string }>;
 }) {
-  const query = await searchParams,
-    q = String(query.q || "").slice(0, 100),
-    page = Math.max(1, Math.min(10000, Number(query.page) || 1));
-  let data = null,
-    failed = false;
+  const q = String((await searchParams).q || "").slice(0, 100);
+  const posts: LibraryPost[] = [];
+  let failed = false;
   try {
-    data = await articles(page, q);
+    for (let page = 1; page <= 8; page += 1) {
+      const data = await articles(page);
+      if (!data) break;
+      for (const item of data.results) {
+        posts.push({
+          slug: item.slug,
+          title: item.title,
+          summary: item.summary,
+          category: item.category,
+          publishedAt: item.published_at,
+          minutes: readingMinutes(item.body),
+        });
+      }
+      if (!data.next) break;
+    }
   } catch {
-    failed = true;
+    failed = posts.length === 0;
   }
   return (
     <PublicShell>
-      <main id="main" className="content-page">
-        <section className="content-hero">
-          <span className="eyebrow">دانستن، بخشی از مسیر است</span>
-          <h1>مقالات و راهنماها</h1>
-          <p>
-            نکته‌های کاربردی برای ثبت بار، همکاری راننده، بازرسی و پیگیری شفاف.
-          </p>
-        </section>
-        <form className="article-search tw:flex tw:items-end tw:gap-4.5 tw:mt-0 tw:mx-0 tw:mb-7.5 tw:below-600:flex-col tw:below-600:items-stretch tw:below-600:gap-2.5" action="/articles">
-          <label>
-            جست‌وجوی مقاله
-            <input
-              type="search"
-              name="q"
-              defaultValue={q}
-              maxLength={100}
-              placeholder="مدارک، موقعیت، تحویل…"
-            />
-          </label>
-          <button className="btn">جست‌وجو</button>
-        </form>
-        {failed ? (
-          <section className="card info-card" role="alert">
-            <h2>دریافت مقالات انجام نشد.</h2>
-            <p>سرویس محتوا موقتاً در دسترس نیست؛ کمی بعد دوباره تلاش کنید.</p>
-            <Link className="btn" href="/articles">
-              تلاش مجدد
-            </Link>
-          </section>
-        ) : (
-          <>
-            <div className="tw:grid tw:grid-cols-2 tw:gap-6 tw:below-600:grid-cols-[1fr]">
-              {data?.results.map((a) => (
-                <article className="card article-card tw:p-7.5 tw:below-600:p-5.5 tw:flex tw:flex-col tw:items-start" key={a.id}>
-                  <span className="eyebrow">{a.category}</span>
-                  <h2>
-                    <Link href={"/articles/" + a.slug}>{a.title}</Link>
-                  </h2>
-                  <p>{a.summary}</p>
-                  <div>
-                    <time dateTime={a.published_at}>
-                      {new Date(a.published_at).toLocaleDateString("fa-IR")}
-                    </time>
-                    <span>
-                      {Math.max(
-                        1,
-                        Math.ceil(a.body.split(/\s+/).length / 180),
-                      ).toLocaleString("fa-IR")}{" "}
-                      دقیقه مطالعه
-                    </span>
-                  </div>
-                  <Link className="text-link" href={"/articles/" + a.slug}>
-                    خواندن راهنما ←
-                  </Link>
-                </article>
-              ))}
-            </div>
-            {!data?.results.length && (
-              <section className="card info-card">
-                <h2>مقاله‌ای پیدا نشد.</h2>
-                <p>عبارت دیگری جست‌وجو کنید یا به صفحه نخست مقالات برگردید.</p>
-                <Link href="/articles">همه مقالات</Link>
-              </section>
-            )}
-            <nav className="pagination" aria-label="صفحه‌های مقالات">
-              {page > 1 && (
-                <Link
-                  className="secondary-btn"
-                  href={
-                    "/articles?page=" +
-                    (page - 1) +
-                    "&q=" +
-                    encodeURIComponent(q)
-                  }
-                >
-                  صفحه قبل
-                </Link>
-              )}
-              {data?.next && (
-                <Link
-                  className="secondary-btn"
-                  href={
-                    "/articles?page=" +
-                    (page + 1) +
-                    "&q=" +
-                    encodeURIComponent(q)
-                  }
-                >
-                  صفحه بعد
-                </Link>
-              )}
-            </nav>
-          </>
-        )}
+      <main id="main" className="content-page article-page">
+        <ArticleLibrary posts={posts} failed={failed} initialQuery={q} />
       </main>
     </PublicShell>
   );

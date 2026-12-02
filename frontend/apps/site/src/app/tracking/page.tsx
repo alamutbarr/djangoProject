@@ -19,7 +19,7 @@ export default function Page() {
             ببینید.
           </p>
         </section>
-        <div className="tw:max-w-[850px]">
+        <div className="public-tool-wrap">
           <TrackingForm />
         </div>
       </main>

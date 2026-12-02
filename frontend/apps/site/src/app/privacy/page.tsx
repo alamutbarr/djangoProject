@@ -4,7 +4,7 @@ import { business } from "@/lib/business";
 export const metadata = {
   title: "حریم خصوصی",
   description:
-    "اطلاعات حساب، مدارک، موقعیت و داده‌های محموله چگونه در الموت استفاده می‌شوند.",
+    "اطلاعات حساب، مدارک، موقعیت و داده‌های محموله چگونه در نقطه بار استفاده می‌شوند.",
   alternates: { canonical: "/privacy" },
 };
 export default function Privacy() {
@@ -33,7 +33,7 @@ export default function Privacy() {
             </p>
           )}
         </header>
-        <div className="article-body tw:max-w-[760px] tw:text-[17px] tw:leading-[2.3] tw:below-600:text-[16px]">
+        <div className="article-body">
           <section>
             <h2>چه اطلاعاتی نگهداری می‌شود؟</h2>
             <p>
@@ -102,7 +102,7 @@ export default function Privacy() {
             </p>
           </section>
         </div>
-        <nav className="content-cta tw:border-t tw:border-t-line tw:below-600:items-stretch tw:mt-12 tw:pt-8 tw:flex tw:items-center tw:gap-4.5 tw:flex-wrap">
+        <nav className="content-cta">
           <Link className="btn" href="/contact">
             ثبت پرسش
           </Link>

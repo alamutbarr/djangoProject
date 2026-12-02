@@ -1,5 +1,6 @@
 "use client";
 import Security from "./security";
+import ThemeToggle from "../theme-toggle";
 import { api, roles, vehicles, type Role, type User } from "@/lib/api";
 import type { Vehicle } from "@/lib/workspace-types";
 import type { Dispatch, SetStateAction } from "react";
@@ -25,17 +26,27 @@ export default function Account({
     <>
       <PageTitle
         title="حساب کاربری شما"
-        text="اطلاعات همکاری و تنظیمات امنیت حساب"
+        text="اطلاعات همکاری و تنظیمات همین دستگاه"
       />
-      <div className="settings-grid tw:grid tw:grid-cols-[1fr_1fr] tw:gap-6 tw:[align-items:start] tw:below-950:grid-cols-[1fr] tw:below-760:gap-4.5">
-        <Security />
+      <div className="settings-grid">
+        <section className="card form-card">
+          <h2>ظاهر برنامه</h2>
+          <p className="muted">
+            زمینه روشن یا تیره فقط روی همین دستگاه ذخیره می‌شود.
+          </p>
+          <div className="theme-setting">
+            <span>حالت نمایش</span>
+            <ThemeToggle />
+          </div>
+        </section>
+        {!["owner", "driver"].includes(role) && <Security />}
         <section className="card form-card">
           <h2>اطلاعات شخصی</h2>
-          <div className="profile-summary tw:pt-5 tw:px-0 tw:pb-7 tw:flex tw:gap-[15px] tw:items-center">
+          <div className="profile-summary">
             {user.avatar_url ? (
-              <img className="avatar tw:w-[35px] tw:h-[35px] tw:bg-[#e9eddf] tw:border tw:border-[#e0e6d6] tw:text-[#687c56] tw:rounded-full tw:grid tw:place-items-center tw:font-semibold large" src={user.avatar_url} alt="" />
+              <img className="avatar large" src={user.avatar_url} alt="" />
             ) : (
-              <span className="avatar tw:w-[35px] tw:h-[35px] tw:bg-[#e9eddf] tw:border tw:border-[#e0e6d6] tw:text-[#687c56] tw:rounded-full tw:grid tw:place-items-center tw:font-semibold large">{user.first_name?.[0] || "م"}</span>
+              <span className="avatar large">{user.first_name?.[0] || "م"}</span>
             )}
             <div>
               <b>{user.name || user.username}</b>
@@ -44,24 +55,67 @@ export default function Account({
                 {user.verified ? "احراز شده" : "در انتظار احراز"}
               </p>
               {role === "owner" && <p>موبایل: {user.phone}</p>}
-              <label className="text-link">
-                تصویر پروفایل
-                <input
-                  className="tw:sr-only!"
-                  type="file"
-                  accept=".jpg,.jpeg,.png"
-                  onChange={(event) => {
-                    const file = event.target.files?.[0];
-                    if (!file) return;
-                    const data = new FormData();
-                    data.set("file", file);
-                    void api<User>("auth/avatar/", "POST", data)
-                      .then(setUser)
-                      .then(() => setToast("تصویر پروفایل ذخیره شد."))
-                      .catch((reason) => setToast((reason as Error).message));
-                  }}
-                />
-              </label>
+              {role !== "driver" && (
+                <label className="text-link">
+                  تصویر پروفایل
+                  <input
+                    className="sr-only"
+                    type="file"
+                    accept=".jpg,.jpeg,.png"
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (!file) return;
+                      const data = new FormData();
+                      data.set("file", file);
+                      void api<User>("auth/avatar/", "POST", data)
+                        .then(setUser)
+                        .then(() => setToast("تصویر پروفایل ذخیره شد."))
+                        .catch((reason) => setToast((reason as Error).message));
+                    }}
+                  />
+                </label>
+              )}
+              {role === "driver" && (
+                <>
+                  <label className="secondary-btn upload-btn">
+                    عکس پروفایل
+                    <input
+                      className="sr-only"
+                      type="file"
+                      accept=".jpg,.jpeg,.png"
+                      onChange={async (e) => {
+                        const file = e.target.files?.[0];
+                        if (!file) return;
+                        const body = new FormData();
+                        body.set("file", file);
+                        const saved = await api<{ user: User }>(
+                          "onboarding/avatar/",
+                          "POST",
+                          body,
+                        );
+                        setUser(saved.user);
+                        setToast("عکس پروفایل ذخیره شد.");
+                        e.target.value = "";
+                      }}
+                    />
+                  </label>
+                  {user.avatar_url && (
+                    <button
+                      type="button"
+                      className="text-link"
+                      onClick={async () => {
+                        const saved = await api<{ user: User }>(
+                          "onboarding/avatar/",
+                          "DELETE",
+                        );
+                        setUser(saved.user);
+                      }}
+                    >
+                      حذف عکس
+                    </button>
+                  )}
+                </>
+              )}
             </div>
           </div>
           <ActionForm
@@ -129,6 +183,7 @@ export default function Account({
         {role === "owner" && (
           <OwnerKycForm user={user} onChange={setUser} />
         )}
+        {!["owner", "driver"].includes(role) && (
         <section className="card form-card">
           <h2>تغییر رمز عبور</h2>
           <p className="muted">از رمز طولانی و غیرتکراری استفاده کنید.</p>
@@ -156,9 +211,20 @@ export default function Account({
             }}
           />
         </section>
+        )}
         {role === "driver" && (
           <section className="card form-card full">
             <h2>خودرو و آمادگی حمل</h2>
+            {vehicle?.tractor_type && (
+              <p className="muted">
+                ناوگان ثبت‌شده: {vehicle.tractor_type}
+                {vehicle.trailer_type ? " / " + vehicle.trailer_type : ""}
+                {vehicle.smart_card_number
+                  ? " · هوشمند " + vehicle.smart_card_number
+                  : ""}
+                . تغییر نوع کشنده از پرونده همکاری انجام می‌شود.
+              </p>
+            )}
             <ActionForm
               fields={[
                 {

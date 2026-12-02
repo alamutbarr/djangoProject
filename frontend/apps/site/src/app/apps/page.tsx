@@ -5,7 +5,7 @@ import { appHref } from "@/lib/deployment-links";
 export const metadata = {
   title: "ورود و نصب برنامه پنل‌ها",
   description:
-    "برنامهٔ مستقل صاحب بار، راننده و متصدی را روی موبایل نصب کنید و به مدیریت الموت دسترسی داشته باشید.",
+    "برنامهٔ مستقل صاحب بار، راننده و متصدی را روی موبایل نصب کنید و به مدیریت نقطه بار دسترسی داشته باشید.",
   alternates: { canonical: "/apps" },
 };
 export default function Apps() {
@@ -20,11 +20,11 @@ export default function Apps() {
             به صفحه اصلی گوشی اضافه کنید.
           </p>
         </section>
-        <div className="tw:grid tw:grid-cols-2 tw:gap-6 tw:below-600:grid-cols-[1fr]">
+        <div className="app-grid">
           {Object.entries(panelApps)
             .filter(([panel]) => panel !== "admin")
             .map(([panel, app]) => (
-              <article className="card app-card tw:p-7.5 tw:below-600:p-5.5 tw:flex tw:flex-col tw:items-start tw:gap-3.5" key={panel}>
+              <article className="card app-card" key={panel}>
                 <img
                   src={"/pwa/icons/" + panel + "-192.png"}
                   width={72}

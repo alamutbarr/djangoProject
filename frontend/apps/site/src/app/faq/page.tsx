@@ -4,7 +4,7 @@ import { FAQ } from "@/components/public-tools";
 export const metadata = {
   title: "پرسش‌های متداول",
   description:
-    "پاسخ پرسش‌های ثبت بار، مدارک، بازرسی، نصب برنامه و پیگیری در الموت.",
+    "پاسخ پرسش‌های ثبت بار، مدارک، بازرسی، نصب برنامه و پیگیری در نقطه بار.",
   alternates: { canonical: "/faq" },
 };
 export default function Page() {
@@ -15,10 +15,10 @@ export default function Page() {
           <span className="eyebrow">همراه شما در مسیر</span>
           <h1>پرسش‌های متداول</h1>
           <p>
-            پاسخ پرسش‌های ثبت بار، مدارک، بازرسی، نصب برنامه و پیگیری در الموت.
+            پاسخ پرسش‌های ثبت بار، مدارک، بازرسی، نصب برنامه و پیگیری در نقطه بار.
           </p>
         </section>
-        <div className="tw:max-w-[850px]">
+        <div className="public-tool-wrap">
           <FAQ />
         </div>
       </main>

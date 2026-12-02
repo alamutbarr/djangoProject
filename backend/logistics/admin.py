@@ -183,6 +183,14 @@ class DriverCredentialAdmin(CapabilityAdmin):
         )
 
 
+@admin.register(OperationalAlert)
+class OperationalAlertAdmin(CapabilityAdmin):
+    capability = "monitoring"
+    list_display = ("kind", "severity", "shipment", "is_resolved", "created_at")
+    list_select_related = ("shipment",)
+    search_fields = ("message", "shipment__code")
+
+
 @admin.register(LocationPing)
 class LocationPingAdmin(CapabilityAdmin):
     capability = "monitoring"
@@ -250,7 +258,7 @@ class AlamutUserAdmin(UserAdmin):
     )
     fieldsets = UserAdmin.fieldsets + (
         (
-            "الموت",
+            "نقطه بار",
             {
                 "fields": (
                     "role",
@@ -319,8 +327,8 @@ for model in [
             },
         ),
     )
-admin.site.site_header = "مدیریت الموت"
-admin.site.site_title = "الموت"
+admin.site.site_header = "مدیریت نقطه بار"
+admin.site.site_title = "نقطه بار"
 
 
 class EditableCapabilityAdmin(CapabilityAdmin):
@@ -450,7 +458,7 @@ class AccountSecurityAdmin(CapabilityAdmin):
 class ArticleAdmin(EditableCapabilityAdmin):
     capability = "content"
     serializer_class = ArticleSerializer
-    list_display = ["title", "category", "status", "published_at"]
-    list_filter = ["status", "category"]
+    list_display = ["title", "category", "status", "on_home", "published_at"]
+    list_filter = ["status", "on_home", "category"]
     search_fields = ["title", "summary"]
     prepopulated_fields = {"slug": ("title",)}

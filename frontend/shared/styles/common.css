@@ -1,4 +1,0 @@
-@import "./theme.css";
-@import "./fonts.css" layer(base);
-@import "./base.css" layer(base);
-@import "./primitives.css" layer(components);

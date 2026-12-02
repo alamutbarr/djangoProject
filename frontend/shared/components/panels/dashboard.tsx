@@ -12,6 +12,10 @@ import {
 import Link from "@/lib/navigation";
 import type { ReactNode } from "react";
 import type { WorkspaceLink } from "../mobile-navigation";
+import { SosLink } from "./driver-trip";
+function dateLabel(value: string) {
+  return value ? new Date(value).toLocaleDateString("fa-IR") : "—";
+}
 const actionDescription: Record<string, string> = {
   new: "مشخصات بار و مسیر را ثبت کنید.",
   market: "بارهای آماده را بررسی کنید و پیشنهاد بدهید.",
@@ -62,16 +66,16 @@ export default function Overview({
               : "settings";
   return (
     <>
-      <div className="welcome tw:flex tw:justify-between tw:items-center tw:mb-[29px] tw:below-760:[align-items:start] tw:below-760:gap-2.5 tw:below-760:mb-[23px]">
+      <div className="welcome">
         <div>
           <span className="eyebrow">هر مسیر، یک تعهد است</span>
           <h1>
             {user?.first_name} عزیز، روزتان بخیر
-            <span className="tw:text-brand">.</span>
+            <span className="welcome-dot">.</span>
           </h1>
           <p>اینجا، تصویر روشنی از مسیرهای پیش روی شماست.</p>
         </div>
-        <div className="today tw:border tw:border-line tw:py-[9px] tw:px-4 tw:rounded-[8px] tw:text-left tw:min-w-45 tw:bg-[#fcfcf6] tw:below-950:min-w-37.5 tw:below-950:py-2 tw:below-950:px-3 tw:below-760:min-w-[95px] tw:below-760:py-[7px] tw:below-760:px-[9px] tw:below-760:text-center tw:below-400:min-w-[85px] tw:below-760:hidden">
+        <div className="today">
           <span>امروز</span>
           <b>
             {new Date().toLocaleDateString("fa-IR", {
@@ -81,10 +85,46 @@ export default function Overview({
             })}
           </b>
           <small>
-            مرکز هماهنگی الموت <i />
+            مرکز هماهنگی نقطه بار <i />
           </small>
         </div>
       </div>
+      {role === "driver" && dash.driver && (
+        <>
+          {dash.driver.rejected_documents.slice(0, 3).map((item) => (
+            <button
+              key={item.kind}
+              className="info-note"
+              onClick={() => (window.location.href = base + "/onboarding")}
+            >
+              <strong>مدرک رد شد: {item.label}</strong>
+              <span>{item.note}</span>
+            </button>
+          ))}
+          <div className="stats-grid">
+            {[
+              ["پیشنهادها", dash.driver.offered],
+              ["مأموریت فعال", dash.driver.active],
+              ["تکمیل‌شده", dash.driver.completed],
+              ["امتیاز شما", dash.driver.rating ?? "—"],
+            ].map(([label, value]) => (
+              <article className="stat-card" key={String(label)}>
+                <span>{label}</span>
+                <strong>{typeof value === "number" ? number(value) : value}</strong>
+              </article>
+            ))}
+          </div>
+          <p className="muted">
+            {dash.driver.offered
+              ? number(dash.driver.offered) + " پیشنهاد منتظر شماست"
+              : "پیشنهاد جدیدی وجود ندارد"}
+            {" · "}
+            {number(dash.driver.mission_count)} مأموریت از{" "}
+            {dateLabel(dash.driver.joined)}
+          </p>
+          <SosLink phone={dash.driver.support_phone || dash.support_phone} />
+        </>
+      )}
       {role === "owner" && user && !/^\d{10}$/.test(user.postal_code || "") && (
         <p className="info-note">
           برای ثبت بار، کد پستی ۱۰ رقمی را در{" "}
@@ -116,7 +156,7 @@ export default function Overview({
           <ArrowLeft size={20} />
         </Link>
       )}
-      <div className="stats-grid tw:grid-cols-4 tw:gap-[17px] tw:mb-[25px] tw:wide:gap-6 tw:below-950:grid-cols-[1fr_1fr] tw:below-760:gap-3 tw:below-760:mb-4.5 tw:grid">
+      <div className="stats-grid">
         {[
           {
             t: "کل محموله‌ها",
@@ -137,6 +177,17 @@ export default function Overview({
             i: CheckCircle2,
             s: "رسیده به مقصد",
           },
+          ...(role === "operator"
+            ? [
+                {
+                  t: "هشدار باز",
+                  v: dash.open_alerts || 0,
+                  i: MessageSquare,
+                  s: "GPS، انحراف، تأخیر",
+                  active: (dash.open_alerts || 0) > 0,
+                },
+              ]
+            : []),
           {
             t: role === "inspector" ? "نیازمند پیگیری" : "مانده صورتحساب",
             v: role === "inspector" ? dash.open_tickets : dash.unpaid,
@@ -145,7 +196,7 @@ export default function Overview({
           },
         ].map((x) => (
           <article
-            className={"stat-card tw:border tw:border-[#e3e8dc] tw:rounded-[11px] tw:pt-[21px] tw:px-[23px] tw:pb-4.5 tw:bg-[#fffefa] tw:relative tw:overflow-hidden tw:min-h-36.5 tw:wide:py-6 tw:wide:px-7 tw:wide:min-h-40 tw:below-1200:py-4.5 tw:below-1200:px-[17px] tw:below-760:py-4 tw:below-760:px-4.5 tw:below-760:min-h-[133px] tw:below-760:rounded-[9px] tw:below-400:p-3.5 " + (x.active ? "featured" : "")}
+            className={"stat-card " + (x.active ? "featured" : "")}
             key={x.t}
           >
             <div>
@@ -157,18 +208,18 @@ export default function Overview({
           </article>
         ))}
       </div>
-      <div className="tw:grid-cols-[1.8fr_1fr] tw:gap-5.5 tw:mb-[25px] tw:wide:gap-6.5 tw:wide:grid-cols-[1.9fr_1fr] tw:below-1200:grid-cols-[1.5fr_1fr] tw:below-1200:gap-[17px] tw:below-950:grid-cols-[1fr] tw:below-760:mb-4.5 tw:grid">
+      <div className="dashboard-middle">
         <section className="card route-card">
           <div className="card-head">
             <div>
               <h2>مسیرها در جریان‌اند</h2>
               <p>وضعیت عملیاتی محموله‌های شما</p>
             </div>
-            <span className="live-label tw:text-[9px] tw:flex tw:items-center tw:gap-1.5 tw:text-[#8b9c82] tw:bg-[#f5f7ee] tw:py-[3px] tw:px-[7px] tw:rounded-[4px] tw:whitespace-nowrap tw:below-760:text-[8px]">
+            <span className="live-label">
               <i /> ثبت مرحله‌ای
             </span>
           </div>
-          <div className="route-visual tw:mt-[15px] tw:mx-5.5 tw:mb-0 tw:below-760:mt-2.5 tw:below-760:mx-2.5 tw:below-760:mb-0 tw:relative">
+          <div className="route-visual">
             <svg
               viewBox="0 0 700 220"
               role="img"
@@ -222,20 +273,20 @@ export default function Overview({
                 </g>
               ))}
             </svg>
-            <div className="route-labels tw:mt-[-11px] tw:pt-0 tw:px-2.5 tw:pb-[15px] tw:[direction:rtl] tw:below-760:pt-0 tw:below-760:px-2.5 tw:below-760:pb-[15px] tw:below-760:mt-[-5px] tw:text-[#64745e] tw:text-[12px] tw:below-760:text-[10px] tw:flex tw:justify-between">
+            <div className="route-labels">
               <span>ثبت درخواست</span>
               <span>تخصیص و بارگیری</span>
               <span>در مسیر</span>
               <span>تحویل نهایی</span>
             </div>
           </div>
-          <div className="route-summary tw:flex tw:items-center tw:gap-5 tw:my-0 tw:mx-[25px] tw:py-4 tw:px-0 tw:border-t tw:border-t-line tw:below-1200:gap-3 tw:below-760:py-3.5 tw:below-760:px-0 tw:below-760:my-0 tw:below-760:mx-[17px] tw:below-760:gap-3.5 tw:text-[#64745e] tw:text-[12px] tw:below-760:text-[10px]">
+          <div className="route-summary">
             <span>
-              <i className="tw:inline-block tw:w-1.5 tw:h-1.5 tw:rounded-full tw:bg-brand tw:shrink-0" />
+              <i className="teal-dot" />
               {number(dash.active)} محموله فعال
             </span>
             <span>
-              <i className="tw:inline-block tw:w-1.5 tw:h-1.5 tw:rounded-full tw:shrink-0 tw:bg-gold" />
+              <i className="gold-dot" />
               {number(dash.pending)} منتظر بررسی
             </span>
             <Link href={base + "/" + nextSection}>
@@ -244,7 +295,7 @@ export default function Overview({
             </Link>
           </div>
         </section>
-        <section className="card attention-card tw:bg-[#ecefe3] tw:py-[27px] tw:px-7 tw:relative tw:border-[#e0e6d7] tw:wide:p-8 tw:below-1200:p-[23px] tw:below-950:hidden">
+        <section className="card attention-card">
           <span className="eyebrow">قدم بعدی شما</span>
           <h2>
             جزئیات کوچک،
@@ -304,7 +355,7 @@ export default function Overview({
 
 function MountainMark() {
   return (
-    <svg className="tw:absolute tw:-bottom-1.5 tw:-left-5 tw:text-[#c3cdb2] tw:w-37.5 tw:h-25 tw:opacity-80" viewBox="0 0 160 90" aria-hidden="true">
+    <svg className="mountain-mark" viewBox="0 0 160 90" aria-hidden="true">
       <path
         d="M5 85 55 10l48 75H5Zm58 0 42-60 47 60H63Z"
         fill="none"
