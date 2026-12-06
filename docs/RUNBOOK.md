@@ -37,7 +37,7 @@ python manage.py migrate --noinput
 python manage.py createsuperuser
 # Development demonstration only: set DEMO_ENABLED=1 before this command.
 python manage.py seed_demo
-python manage.py runserver 127.0.0.1:8001 --noreload
+python -m uvicorn config.asgi:application --host 127.0.0.1 --port 8001 --ws-max-size 4096
 ```
 
 In another terminal:
@@ -255,3 +255,13 @@ After migrations, run `python manage.py seed_content` in backend to create the f
 Public pages use API_INTERNAL_URL server reads. Build/runtime must reach Django on the configured internal URL. The standalone package includes public/pwa/sw.js and offline assets; do not remove public files. Each build generates a new public release ID, optionally supplied with RELEASE_ID before build. /pwa/worker returns JavaScript with no-store and Service-Worker-Allowed. Do not let a CDN cache that endpoint or the role manifests indefinitely. TLS is required for real phone installation and geolocation; localhost is only a development exception. Keep API no-store headers and private media authorization intact.
 
 PWA offline intentionally offers a connection-help page, not a cached private workspace. Updates wait for the user's reload action; saving forms first is required. Installation and browser support must be checked on the actual production Android/iOS devices. This delivery verified manifests, actual local worker readiness, worker update activation, and a real local server-outage/recovery fallback, but did not install apps on physical phones. See PANEL_AUDIT_PWA.fa.md.
+
+## Live panel updates and Web Push
+
+Deploy the migration before starting the ASGI backend and the two delivery workers. Compose starts all three and points the WebSocket channel layer at Redis. Apply the matching edge and panel Nginx configuration to pass WebSocket upgrades on `/ws/v1/events/`. The Windows debug launcher runs a single ASGI process with an in-memory channel layer and local WebSocket delivery.
+
+Django Admin staff with the monitoring capability can open **ارسال اعلان** and enter the recipient's exact username. The recipient can keep the notification menu open in a second browser. Confirm the menu and unread badge update without a reload. Verify a second account receives no update. Disable the sender's monitoring capability and confirm the form is denied.
+
+Set `PUSH_PUBLIC_KEY`, `PUSH_PRIVATE_KEY` and a VAPID contact `PUSH_SUBJECT` such as `mailto:ops@example.com` to offer device notifications over HTTPS. Use a URL-safe Base64 uncompressed P-256 public point and a PEM path or Base64 DER private key supported by pywebpush. Keep the private key in the backend and worker configuration. Enable device notifications from the panel's notifications page. Test an owned device with the panel in the background and closed, then sign out and verify the subscription is gone. iOS Web Push requires an installed Home Screen web app on a supported release. The server accepts subscription URLs from FCM, Mozilla and Apple and rejects redirects.
+
+For diagnosis, check the WebSocket upgrade status, the logs for `realtime-worker` and `push-worker`, and the count and oldest scheduled time of remaining rows in `logistics_realtimeevent` by kind. The WebSocket worker retries Redis delivery with backoff. The push worker retries transient failures up to ten attempts and removes expired provider subscriptions. The panels reconcile from REST after reconnect and periodically while visible. If the socket route is unavailable, the browser uses its shorter polling interval.
